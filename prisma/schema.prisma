@@ -19,13 +19,13 @@ model User {
   role          Role      @default(CUSTOMER)
   passwordHash  String?
 
-  accounts    Account[]
-  sessions    Session[]
-  customer    Customer?
-  orders      Order[]
-  cart        Cart?
-  bookings    CateringBooking[]
-  notifications Notification[]
+  accounts          Account[]
+  sessions          Session[]
+  customer          Customer?
+  orders            Order[]
+  cart              Cart?
+  bookings          CateringBooking[]
+  notifications     Notification[]
   pushSubscriptions PushSubscription[]
 
   createdAt DateTime @default(now())
@@ -76,9 +76,9 @@ model VerificationToken {
 // --- Lumi's Bites domain ---
 
 model Customer {
-  id      String @id @default(cuid())
-  userId  String @unique
-  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   virtualAccount VirtualAccount?
 
@@ -87,15 +87,15 @@ model Customer {
 
 // Dedicated NGN virtual account (Paystack)
 model VirtualAccount {
-  id             String  @id @default(cuid())
-  customerId     String  @unique
-  customer       Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  id         String   @id @default(cuid())
+  customerId String   @unique
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
 
-  paystackCustomerId   String // Paystack customer code (CUS_xxx)
-  dedicatedAccountId   Int?   // Paystack dedicated_account_id
-  accountNumber        String?
-  bankName             String?
-  active               Boolean @default(true)
+  paystackCustomerId String // Paystack customer code (CUS_xxx)
+  dedicatedAccountId Int? // Paystack dedicated_account_id
+  accountNumber      String?
+  bankName           String?
+  active             Boolean @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -103,9 +103,9 @@ model VirtualAccount {
 
 // Menu for a specific day
 model DayMenu {
-  id     String  @id @default(cuid())
-  date   DateTime @unique
-  active Boolean @default(true)
+  id        String   @id @default(cuid())
+  date      DateTime @unique
+  active    Boolean  @default(true)
   dailyNote String?
 
   dayDishes DayDish[]
@@ -116,7 +116,7 @@ model DayMenu {
 
 // Permanent dish catalog — entered once, published to any day via DayDish.
 model Dish {
-  id        String  @id @default(cuid())
+  id          String  @id @default(cuid())
   name        String
   description String?
   priceKobo   Int // price in kobo (NGN × 100) to avoid float rounding
@@ -136,7 +136,7 @@ model Dish {
 
 // Per-day publish: which dishes are live today + their stock.
 model DayDish {
-  id        String @id @default(cuid())
+  id        String  @id @default(cuid())
   dayMenuId String
   dayMenu   DayMenu @relation(fields: [dayMenuId], references: [id], onDelete: Cascade)
   dishId    String
@@ -157,9 +157,9 @@ model Order {
   userId String
   user   User   @relation(fields: [userId], references: [id])
 
-  status      OrderStatus @default(PENDING)
-  pickupDate  DateTime?   @db.Date // pre-order target day
-  totalKobo   Int
+  status     OrderStatus @default(PENDING)
+  pickupDate DateTime?   @db.Date // pre-order target day
+  totalKobo  Int
 
   // Delivery details captured at checkout.
   recipientName  String?
@@ -186,9 +186,9 @@ enum OrderStatus {
 }
 
 model OrderItem {
-  id        String @id @default(cuid())
-  orderId   String
-  order     Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  id      String @id @default(cuid())
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   dishId String
   dish   Dish   @relation(fields: [dishId], references: [id])
@@ -197,9 +197,9 @@ model OrderItem {
   unitKobo Int // snapshot of price at order time (base dish + chosen sides)
 
   // Line-item customization captured at dish page.
-  spice String?  // "mild" | "lumis-hot" | "extra-fiery"
-  sides String?  // comma-joined side ids, e.g. "dodo,jollof"
-  note  String?  // special kitchen instruction
+  spice String? // "mild" | "lumis-hot" | "extra-fiery"
+  sides String? // comma-joined side ids, e.g. "dodo,jollof"
+  note  String? // special kitchen instruction
 
   @@index([orderId])
 }
@@ -239,20 +239,20 @@ model CartItem {
 
 // Payment state, keyed to a provider transaction reference
 model Transaction {
-  id        String @id @default(cuid())
-  orderId   String @unique
-  order     Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  id      String @id @default(cuid())
+  orderId String @unique
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
-  reference     String @unique // provider tx_ref / Paystack-style reference
+  reference     String            @unique // provider tx_ref / Paystack-style reference
   amountKobo    Int
   status        TransactionStatus @default(PENDING)
   channel       String? // card, bank_transfer, etc.
   paidAt        DateTime?
-  paystackEvent String?  @db.Text // raw webhook payload for audit
+  paystackEvent String?           @db.Text // raw webhook payload for audit
 
   // Dynamic (per-transaction) virtual-account details from Flutterwave.
-  accountNumber String?
-  bankName      String?
+  accountNumber  String?
+  bankName       String?
   accountExpires DateTime?
 
   createdAt DateTime @default(now())
@@ -272,10 +272,10 @@ model CateringBooking {
   userId String
   user   User   @relation(fields: [userId], references: [id])
 
-  eventDate   DateTime
-  eventType   String
-  guestCount  Int
-  notes       String?  @db.Text
+  eventDate  DateTime
+  eventType  String
+  guestCount Int
+  notes      String?  @db.Text
 
   // Contact / logistics details captured at intake.
   clientName  String?
@@ -288,12 +288,32 @@ model CateringBooking {
   quoteKobo   Int?
   depositKobo Int? // optional part-payment for events
   status      BookingStatus @default(INQUIRY)
-  reference   String? @unique // Paystack reference when a deposit is taken
+  reference   String?       @unique // Paystack reference when a deposit is taken
+
+  items CateringLineItem[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([userId])
+}
+
+// Itemized catering quote line (food, service, or logistics).
+model CateringLineItem {
+  id        String          @id @default(cuid())
+  bookingId String
+  booking   CateringBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  label    String // e.g. "Whole Grilled Croaker Fish & Dodo"
+  detail   String? // e.g. "Hardwood flame-grilled, medium pepper"
+  category String  @default("food") // food | service | logistics
+  quantity Int     @default(1)
+  unitKobo Int // per-unit price in kobo
+  sort     Int     @default(0)
+
+  createdAt DateTime @default(now())
+
+  @@index([bookingId])
 }
 
 enum BookingStatus {

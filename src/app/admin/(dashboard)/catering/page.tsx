@@ -3,6 +3,15 @@ import CateringDesk from "./CateringDesk";
 
 export const dynamic = "force-dynamic";
 
+export type CateringItem = {
+  id: string;
+  label: string;
+  detail: string | null;
+  category: string;
+  quantity: number;
+  unitKobo: number;
+};
+
 export type CateringRow = {
   id: string;
   reference: string;
@@ -16,6 +25,7 @@ export type CateringRow = {
   venue: string | null;
   address: string | null;
   menuItems: string | null;
+  items: CateringItem[];
   notes: string | null;
   quoteKobo: number | null;
   depositKobo: number | null;
@@ -25,7 +35,10 @@ export type CateringRow = {
 export default async function AdminCateringPage() {
   const bookings = await prisma.cateringBooking.findMany({
     orderBy: { createdAt: "desc" },
-    include: { user: { select: { name: true, phone: true } } },
+    include: {
+      user: { select: { name: true, phone: true } },
+      items: { orderBy: { sort: "asc" } },
+    },
   });
 
   const rows: CateringRow[] = bookings.map((b, i) => ({
@@ -41,6 +54,14 @@ export default async function AdminCateringPage() {
     venue: b.venue,
     address: b.address,
     menuItems: b.menuItems,
+    items: b.items.map((it) => ({
+      id: it.id,
+      label: it.label,
+      detail: it.detail,
+      category: it.category,
+      quantity: it.quantity,
+      unitKobo: it.unitKobo,
+    })),
     notes: b.notes,
     quoteKobo: b.quoteKobo,
     depositKobo: b.depositKobo,

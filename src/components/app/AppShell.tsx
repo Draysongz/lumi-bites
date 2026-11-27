@@ -9,7 +9,8 @@ import { formatNaira } from "@/lib/format";
 
 const tabs = [
   { href: "/app", label: "Today's Menu", icon: "restaurant_menu" },
-  { href: "/app/orders", label: "My Orders", icon: "receipt_long" },
+  { href: "/app/catering", label: "Catering", icon: "celebration" },
+ { href: "/app/orders", label: "My Orders", icon: "receipt_long" },
   { href: "/app/cart", label: "Cart", icon: "shopping_cart" },
   { href: "/app/help", label: "Help & Admin", icon: "support_agent" },
 ];
